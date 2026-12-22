@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révision Academy</title>
+<meta name="description" content="Révision des cours Claude Academy : séances de questions et défis ouverts. La progression reste sur le téléphone.">
+<meta name="theme-color" content="#0d6468">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Révision">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icone-192.png">
+<link rel="apple-touch-icon" href="icons/icone-180.png">
+<style>
+/* Plan : carnet d'entraînement, une colonne étroite pour le pouce, encre pétrole sur papier froid, ambre pour l'action */
+:root{--paper:#eef2f1;--card:#fbfcfc;--ink:#13242b;--soft:#51656d;--line:#cfd9d8;--accent:#0d6468;--action:#b8660b;--on-action:#fff;--good:#27734a;--bad:#ad3b2a;--good-bg:#dff0e6;--bad-bg:#f6e1dc;
+--display:"Trebuchet MS","Segoe UI",Roboto,system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0f1a1e;--card:#18272d;--ink:#e6eeee;--soft:#9db0b5;--line:#2c4047;--accent:#5fc2c0;--action:#e59a36;--on-action:#1a1204;--good:#6fcf97;--bad:#f0907e;--good-bg:#173527;--bad-bg:#3d1f19}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0f1a1e;--card:#18272d;--ink:#e6eeee;--soft:#9db0b5;--line:#2c4047;--accent:#5fc2c0;--action:#e59a36;--on-action:#1a1204;--good:#6fcf97;--bad:#f0907e;--good-bg:#173527;--bad-bg:#3d1f19}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 var(--body)}
+main{max-width:34rem;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 48px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--action);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top{display:flex;flex-direction:column;gap:6px}
+.top p{margin:0;color:var(--soft)}
+.eyebrow{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-size:1.9rem;font-weight:800}
+</style>
+<header class="top">
+  <span class="eyebrow">Révision Academy · premier cours</span>
+  <h1>AI Fluency</h1>
+  <p>Framework and foundations : le modèle des 4D, l'IA générative et le prompting.</p>
+</header>
+
+<div class="panel" id="maj" hidden style="border-color:var(--action)">
+  <p style="margin:0">Une nouvelle version est prête.</p>
+  <button class="btn" id="majBtn">Mettre à jour maintenant</button>
+</div>
+
+<!-- ACCUEIL -->
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.score b{font:800 2.6rem/1 var(--display);font-variant-numeric:tabular-nums;color:var(--accent)}
+.score span{color:var(--soft)}
+.themes{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.themes button{width:100%;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;text-align:left;background:none;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.themes button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.themes .n{font-variant-numeric:tabular-nums;color:var(--soft);font-size:.9rem}
+.bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.hint{margin:0;font-size:.9rem;color:var(--soft)}
+.go{display:flex;flex-direction:column;gap:10px}
+.btn{border:0;border-radius:12px;padding:14px 16px;font-weight:700;background:var(--action);color:var(--on-action);min-height:52px}
+.btn.alt{background:none;border:2px solid var(--accent);color:var(--accent)}
+.btn.quiet{background:none;color:var(--soft);font-weight:400;min-height:44px;text-decoration:underline}
+</style>
+<section id="home" aria-label="Accueil">
+  <div class="panel">
+    <div class="score"><b id="mastered">0</b><span>questions acquises sur <span id="total">0</span></span></div>
+    <p class="hint">Une question est acquise après deux bonnes réponses de suite. Une erreur la remet au début.</p>
+    <ul class="themes" id="themes"></ul>
+    <p class="hint" id="filterHint">Touchez un thème pour ne travailler que celui-là.</p>
+  </div>
+  <div class="go" style="margin-top:20px">
+    <button class="btn" id="startQuiz">Séance de 10 questions</button>
+    <button class="btn alt" id="startOpen">Défi : 3 questions ouvertes</button>
+    <button class="btn quiet" id="reset">Remettre ma progression à zéro</button>
+  </div>
+</section>
+
+<!-- SÉANCE -->
+<style>
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--soft);font-size:.9rem;font-variant-numeric:tabular-nums}
+.q{font:600 1.3rem/1.25 var(--display)}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 14px;min-height:52px}
+.opt.ok{border-color:var(--good);background:var(--good-bg)}
+.opt.ko{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default;opacity:1;color:var(--ink)}
+.fb{border-left:4px solid var(--accent);padding:4px 0 4px 12px}
+.fb strong{display:block;font-family:var(--display)}
+.fb.ok strong{color:var(--good)}.fb.ko strong{color:var(--bad)}
+.fb p{margin:4px 0 0}
+.fb small{color:var(--soft)}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rate .btn{padding:12px 6px;font-size:.92rem}
+.expected{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:6px}
+</style>
+<section id="play" hidden aria-live="polite">
+  <div class="panel">
+    <div class="meta"><span id="pos"></span><span id="lesson"></span></div>
+    <h2 class="q" id="qText"></h2>
+    <div class="opts" id="opts"></div>
+    <div id="openBox" hidden>
+      <p class="hint">Répondez à voix haute ou par écrit, puis comparez.</p>
+      <button class="btn alt" id="reveal" style="width:100%;margin-top:10px">Afficher les éléments attendus</button>
+    </div>
+    <div class="fb" id="fb" hidden></div>
+    <div class="rate" id="rate" hidden>
+      <button class="btn alt" data-r="0">À revoir</button>
+      <button class="btn alt" data-r="1">En partie</button>
+      <button class="btn" data-r="2">Je l'avais</button>
+    </div>
+    <button class="btn" id="next" hidden>Question suivante</button>
+  </div>
+  <button class="btn quiet" id="quit" style="width:100%;margin-top:10px">Arrêter la séance</button>
+</section>
+
+<!-- BILAN -->
+<style>
+.missed{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.missed li{border-top:1px solid var(--line);padding-top:10px}
+.missed b{display:block}
+</style>
+<section id="end" hidden>
+  <div class="panel">
+    <div class="score"><b id="endScore">0</b><span id="endLabel"></span></div>
+    <p id="endMsg" style="margin:0"></p>
+    <ul class="missed" id="missed"></ul>
+  </div>
+  <div class="go" style="margin-top:20px">
+    <button class="btn" id="again">Nouvelle séance</button>
+    <button class="btn alt" id="backHome">Retour à l'accueil</button>
+  </div>
+</section>
+
+<style>
+footer{font-size:.8rem;color:var(--soft)}
+footer a{color:var(--accent)}
+</style>
+<footer>
+  Questions rédigées d'après le cours « AI Fluency: Framework and foundations » de Rick Dakan, Joseph Feller et Anthropic, publié sous licence CC BY-NC-SA 4.0 sur
+  <a href="https://academy.claude.com/fr/courses/ai-fluency-framework-foundations">Claude Academy</a>. Usage personnel, non commercial. Votre progression reste sur cet appareil : rien n'est envoyé ailleurs.
+</footer>
+</main>
+
+<script src="js/questions.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
